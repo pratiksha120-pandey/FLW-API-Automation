@@ -25,8 +25,8 @@ jobs:
       - name: Run Postman Collection
         run: |
           mkdir -p reports
-          newman run FLW Collection.postman_collection.json \
-            -e FLW-API.postman_environment.json \
+          newman run FLW.postman_collection.json \
+            -e FLW.postman_environment.json \
             -r cli,htmlextra \
             --reporter-htmlextra-export reports/newman-report.html \
             --timeout-request 30000 \
