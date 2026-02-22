@@ -1,0 +1,3002 @@
+{
+  "info": {
+    "_postman_id": "7fd84cf7-da9a-4034-acb0-f9574cfb1b27",
+    "name": "FLW Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51432215",
+    "_collection_link": "https://go.postman.co/collection/51432215-7fd84cf7-da9a-4034-acb0-f9574cfb1b27?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Login response is successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson).to.be.an(\"object\");",
+                  "",
+                  "    // Common API envelope checks",
+                  "    pm.expect(responseJson).to.have.property(\"status\");",
+                  "    pm.expect([\"Success\", \"SUCCESS\", \"success\"]).to.include(responseJson.status);",
+                  "",
+                  "    if (typeof responseJson.statusCode !== \"undefined\") {",
+                  "        pm.expect(responseJson.statusCode).to.eql(200);",
+                  "    }",
+                  "",
+                  "    pm.expect(responseJson).to.have.property(\"data\");",
+                  "    pm.expect(responseJson.data).to.be.an(\"object\");",
+                  "",
+                  "    // Auth flags from response",
+                  "    if (typeof responseJson.data.isAuthenticated !== \"undefined\") {",
+                  "        pm.expect(responseJson.data.isAuthenticated, \"isAuthenticated should be true\").to.eql(true);",
+                  "    }",
+                  "",
+                  "    if (typeof responseJson.data.sessionStatus !== \"undefined\") {",
+                  "        pm.expect(String(responseJson.data.sessionStatus).toLowerCase()).to.include(\"success\");",
+                  "    }",
+                  "});",
+                  "",
+                  "// ---- Token extraction (robust to response shape) ----",
+                  "let json;",
+                  "try {",
+                  "    json = pm.response.json();",
+                  "} catch (e) {",
+                  "    json = null;",
+                  "}",
+                  "",
+                  "const tokensData = (json && typeof json === \"object\") ? (json.data || {}) : {};",
+                  "",
+                  "// Tokens may appear at top-level OR under tokensData",
+                  "const dhisToken = (tokensData.dhistoken || tokensData.dhisToken || (json && (json.dhistoken || json.dhisToken)) || \"\");",
+                  "const jwtToken = (tokensData.jwtToken || tokensData.jwttoken || (json && (json.jwtToken || json.jwttoken)) || \"\");",
+                  "const refreshToken = (tokensData.refreshToken || tokensData.refreshtoken || (json && (json.refreshToken || json.refreshtoken)) || \"\");",
+                  "const key = (tokensData.key || (json && json.key) || \"\");",
+                  "",
+                  "// Only overwrite env vars if a non-empty value is present",
+                  "if (dhisToken) pm.environment.set(\"dhisToken\", dhisToken);",
+                  "if (jwtToken) pm.environment.set(\"jwtToken\", jwtToken);",
+                  "if (refreshToken) pm.environment.set(\"refreshToken\", refreshToken);",
+                  "if (key) pm.environment.set(\"key\", key);",
+                  "",
+                  "pm.test(\"Login tokens extracted (when provided)\", function () {",
+                  "    // Don't fail if API intentionally doesn't return some tokens",
+                  "    pm.expect(dhisToken, \"dhisToken should be a string\").to.be.a(\"string\");",
+                  "    pm.expect(jwtToken, \"jwtToken should be a string\").to.be.a(\"string\");",
+                  "    pm.expect(refreshToken, \"refreshToken should be a string\").to.be.a(\"string\");",
+                  "    pm.expect(key, \"key should be a string\").to.be.a(\"string\");",
+                  "",
+                  "    // Soft expectations: if response has these fields, ensure non-empty",
+                  "    if (tokensData.hasOwnProperty(\"dhistoken\") || (json && json.hasOwnProperty(\"dhistoken\"))) {",
+                  "        pm.expect(dhisToken).to.not.eql(\"\");",
+                  "    }",
+                  "    if (tokensData.hasOwnProperty(\"jwtToken\") || (json && json.hasOwnProperty(\"jwtToken\"))) {",
+                  "        pm.expect(jwtToken).to.not.eql(\"\");",
+                  "    }",
+                  "    if (tokensData.hasOwnProperty(\"refreshToken\") || (json && json.hasOwnProperty(\"refreshToken\"))) {",
+                  "        pm.expect(refreshToken).to.not.eql(\"\");",
+                  "    }",
+                  "    if (tokensData.hasOwnProperty(\"key\") || (json && json.hasOwnProperty(\"key\"))) {",
+                  "        pm.expect(key).to.not.eql(\"\");",
+                  "    }",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {}
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "User-Agent",
+                "value": "okhttp",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userName\":\"bobita\",\"password\":\"ee9dfa83dd1d7d1f6b338c33571306761d0065c0845a8761a9ba4788d0768b7668d4f6b3bc85b4d7667be1ae057c97b2IP+QUGWQacEwHc1k6TqpWQ==\",\"doLogout\":true,\"withCredentials\":true,\"captchaToken\":\"0.sl_NUrbgxERsIoP8n1DlsZprJBAtThNWaDWpn525r4S6bdg7vgEJnARgB5x2db3SYDdjcKDWg382KOWBjse6wwftBlAyazX71Vpvk3atEinDbiNv5VglHZQvuY1RCgbZf8_SXqtdR93f6v5leEudZXfMqI6i27XU3J25zAUx5VREHCIE55ZMwNu578k9aIo18Vo24hTIgGgfg9oJObXg-3qfsZuTUw_9bPaTreq-lMI4JkwY9szIrVRnEelf3oy4HdZBRdSINtHoBj1TElJBatEiGIfuHw33W_f4Y0HOaWo1Xh3KzvHRaxyRmBx8WVoq8UhrXVi9oe-l01VuKjfLRULPxCKlJd_P5j0lyV6RMxCVB2UNMj21Wb0zK0yc0qhRQbTVAnLx2mlVK-1iGqe1yqC826BCrpSF8qsoyl-5xnwCJ014hqRrS63tv8TzTeBro12oXOgyPx90vInm8_9RM1I8Hx1ztFJR2oUqdAyM9DFTU8oed5igYxT0OzcKQrVzeeoqMIazplpVx2OYOc1b2cofo5zczJ0cfr0E3KTJ9pwTJGqcp4Tk6djgm9CBMjN4yA5pbE3SRLv2GtR_mCy20MyvaAf_gJ4hdWRbKPAFykaNezJptmY0QoCZHRDi1jIxo8lqwvoAY4lkfP37ltiREPZbn6W7uaOfV01LXmk3Y7RtBm2QqYooTps82PdPlt47qU23_FSM5CbZtuSP1sGpUlxHUGQw7FPWY0xKJe9keU-eyEBm23w4Y2dAEXXMES85Uo-Fn7DfvELIXCbQdCLkGv_mcQb4rYZvPPPGBmYYgyvZ52j8CQZZz1XTHpUbzaTV8l6ZkQ7zu5vN3-GsCD6Xb7QyQqUDynJ0BrkF4bwgwpQGE3f5WnQsltZPR6vtJBkZ2uiPNrLuXTFuey9ZcIToU_eZKurzZvNincfI5uWsUi6t9CLj-AMZvZ_XVnVmU7EFnBydEgmQQHzvVLQwVMonw1GhtC2Xou5Cfj9kYbsIFpM.wQCAC5ykNbXQBXH2cRYpoA.0b4b80383bd3d56ce75b0f0ce9ddfb9b10f6d39cabc281e99275699440aaf1bf\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://uatamrit.piramalswasthya.org/common-api/user/userAuthenticate",
+              "protocol": "https",
+              "host": [
+                "uatamrit",
+                "piramalswasthya",
+                "org"
+              ],
+              "path": [
+                "common-api",
+                "user",
+                "userAuthenticate"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "user",
+      "item": [
+        {
+          "name": "get user Details of userId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/flw-api/user/getUserDetail?userId=979",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flw-api",
+                "user",
+                "getUserDetail"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "979"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "beneficiary",
+      "item": [
+        {
+          "name": "getBeneficiaryData",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"villageID\": 659801,\r\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\r\n  \"toDate\": \"2026-01-11T19:13:31.902Z\",\r\n  \"pageNo\": 0,\r\n//   \"userId\": 961,\r\n  \"userName\": \"bobita\",\r\n  \"ashaId\": 979\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/flw-api/beneficiary/getBeneficiaryData",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flw-api",
+                "beneficiary",
+                "getBeneficiaryData"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ashaProfile",
+      "item": [
+        {
+          "name": "get ashaProfile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/flw-api/asha/getProfile?employeeId=979",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flw-api",
+                "asha",
+                "getProfile"
+              ],
+              "query": [
+                {
+                  "key": "employeeId",
+                  "value": "979"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit ashaProfile",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"id\": 0,\r\n  \"name\": \"Bobita Tanti\",\r\n  \"village\": \"\",\r\n  \"employeeId\": 979,\r\n  \"dob\": \"1990-11-21\",\r\n  \"mobileNumber\": \"6002426060\",\r\n  \"alternateMobileNumber\": \"7002235513\",\r\n  \"fatherOrSpouseName\": \"CP pandey\",\r\n  \"dateOfJoining\": \"2022-11-21\",\r\n  \"bankAccount\": \"797589327592\",\r\n  \"ifsc\": \"879327552\",\r\n  \"populationCovered\": 43223,\r\n  \"choName\": \"Abhijit\",\r\n  \"choMobile\": \"9279282224\",\r\n  \"awwName\": \"rani\",\r\n  \"awwMobile\": \"9856735722\",\r\n  \"anm1Name\": \"sshsn\",\r\n  \"anm1Mobile\": \"8828398292\",\r\n  \"anm2Name\": \"sgssf\",\r\n  \"anm2Mobile\": \"8298593592\",\r\n  \"abhaNumber\": \"545433564\",\r\n  \"ashaHouseholdRegistration\": \"5465362353\",\r\n  \"ashaFamilyMember\": \"fatherOrSpouseName\",\r\n  \"profileImage\": \"string\",\r\n  \"isFatherOrSpouse\": false,\r\n  \"supervisorName\": \"vseg\",\r\n  \"supervisorMobile\": \"7636734365\",\r\n  \"providerServiceMapID\": 5652\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/flw-api/asha/editProfile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flw-api",
+                "asha",
+                "editProfile"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "couple",
+      "item": [
+        {
+          "name": "register",
+          "item": [
+            {
+              "name": "save eligible couple registration details",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// pm.test(\"Status code is 200\", () => {\r",
+                      "//     pm.expect(pm.response.json().statusCode).to.eql(200);\r",
+                      "// });\r",
+                      "\r",
+                      "// pm.test(\"Record saved\", () => {\r",
+                      "//     pm.expect(pm.response.json().data.response)\r",
+                      "//       .to.include(\"saved\");\r",
+                      "// });"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n  {\r\n    \"id\": 0,\r\n    \"benId\": 0,\r\n    \"registrationDate\": \"2026-02-20T11:49:39.501Z\",\r\n    \"rchId\": 0,\r\n    \"ageAtMarriage\": 0,\r\n    \"aadhaarNumber\": 0,\r\n    \"bankAccountNumber\": \"string\",\r\n    \"bankName\": \"string\",\r\n    \"branchName\": \"string\",\r\n    \"ifsc\": \"string\",\r\n    \"numChildren\": 0,\r\n    \"numLiveChildren\": 0,\r\n    \"dob1\": \"2026-02-20T11:49:39.501Z\",\r\n    \"gender1\": \"string\",\r\n    \"marriageFirstChildGap\": 0,\r\n    \"dob2\": \"2026-02-20T11:49:39.501Z\",\r\n    \"gender2\": \"string\",\r\n    \"firstAndSecondChildGap\": 0,\r\n    \"dob3\": \"2026-02-20T11:49:39.501Z\",\r\n    \"gender3\": \"string\",\r\n    \"dob4\": \"2026-02-20T11:49:39.501Z\",\r\n    \"gender4\": \"string\",\r\n    \"dob5\": \"2026-02-20T11:49:39.501Z\",\r\n    \"gender5\": \"string\",\r\n    \"dob6\": \"2026-02-20T11:49:39.501Z\",\r\n    \"gender6\": \"string\",\r\n    \"dob7\": \"2026-02-20T11:49:39.501Z\",\r\n    \"gender7\": \"string\",\r\n    \"dob8\": \"2026-02-20T11:49:39.501Z\",\r\n    \"gender8\": \"string\",\r\n    \"dob9\": \"2026-02-20T11:49:39.501Z\",\r\n    \"gender9\": \"string\",\r\n    \"misCarriage\": \"string\",\r\n    \"homeDelivery\": \"string\",\r\n    \"medicalIssues\": \"string\",\r\n    \"pastCSection\": \"string\",\r\n    \"isRegistered\": true,\r\n    \"isHighRisk\": true,\r\n    \"createdDate\": \"2026-02-20T11:49:39.501Z\",\r\n    \"createdBy\": \"string\",\r\n    \"updatedDate\": \"2026-02-20T11:49:39.501Z\",\r\n    \"updatedBy\": \"string\",\r\n    \"lmpDate\": \"string\",\r\n    \"isKitHandedOver\": true,\r\n    \"kitHandedOverDate\": \"string\",\r\n    \"kitPhoto1\": \"string\",\r\n    \"kitPhoto2\": \"string\"\r\n  }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/couple/register/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "couple",
+                    "register",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "get List of eligible couple registration details",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"villageID\": 659801,\r\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\r\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\r\n  \"pageNo\": 0,\r\n//   \"userId\": 961,\r\n  \"userName\": \"bobita\",\r\n  \"ashaId\": 979\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/couple/register/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "couple",
+                    "register",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "tracking",
+          "item": [
+            {
+              "name": "get List of eligible couple tracking details",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"villageID\": 659801,\r\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\r\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\r\n  \"pageNo\": 0,\r\n//   \"userId\": 961,\r\n  \"userName\": \"bobita\",\r\n  \"ashaId\": 979\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/couple/tracking/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "couple",
+                    "tracking",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "save eligible couple tracking details",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n  {\r\n    \"id\": 0,\r\n    \"benId\": 0,\r\n    \"visitDate\": \"2026-02-20T18:31:33.342Z\",\r\n    \"isPregnancyTestDone\": \"string\",\r\n    \"pregnancyTestResult\": \"string\",\r\n    \"isPregnant\": \"string\",\r\n    \"usingFamilyPlanning\": true,\r\n    \"methodOfContraception\": \"string\",\r\n    \"isActive\": true,\r\n    \"createdDate\": \"2026-02-20T18:31:33.342Z\",\r\n    \"createdBy\": \"string\",\r\n    \"updatedDate\": \"2026-02-20T18:31:33.342Z\",\r\n    \"updatedBy\": \"string\",\r\n    \"lmpDate\": \"string\",\r\n    \"dateOfAntraInjection\": \"2026-02-20T18:31:33.342Z\",\r\n    \"dueDateOfAntraInjection\": \"string\",\r\n    \"mpaFile\": \"string\",\r\n    \"antraDose\": \"string\",\r\n    \"dischargeSummary1\": \"string\",\r\n    \"dischargeSummary2\": \"string\"\r\n  }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/couple/tracking/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "couple",
+                    "tracking",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "maternalCare",
+      "item": [
+        {
+          "name": "pregnantWomen",
+          "item": [
+            {
+              "name": "get List of pregnant woman registration details",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"villageID\": 659801,\r\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\r\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\r\n  \"pageNo\": 0,\r\n//   \"userId\": 961,\r\n  \"userName\": \"bobita\",\r\n  \"ashaId\": 979\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/pregnantWoman/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "pregnantWoman",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "save pregnant woman registration details",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n  {\r\n    \"id\": 0,\r\n    \"benId\": 0,\r\n    \"registrationDate\": \"2026-02-20T19:00:29.751Z\",\r\n    \"rchId\": 0,\r\n    \"mcpCardId\": 0,\r\n    \"lmpDate\": \"2026-02-20T19:00:29.751Z\",\r\n    \"bloodGroup\": \"string\",\r\n    \"weight\": 0,\r\n    \"height\": 0,\r\n    \"rprTestResult\": \"string\",\r\n    \"dateOfRprTest\": \"2026-02-20T19:00:29.751Z\",\r\n    \"hivTestResult\": \"string\",\r\n    \"hbsAgTestResult\": \"string\",\r\n    \"dateOfHivTest\": \"2026-02-20T19:00:29.751Z\",\r\n    \"dateOfHbsAgTest\": \"2026-02-20T19:00:29.751Z\",\r\n    \"tdDose1Date\": \"2026-02-20T19:00:29.751Z\",\r\n    \"tdDose2Date\": \"2026-02-20T19:00:29.751Z\",\r\n    \"tdDoseBoosterDate\": \"2026-02-20T19:00:29.751Z\",\r\n    \"pastIllness\": \"string\",\r\n    \"otherPastIllness\": \"string\",\r\n    \"isFirstPregnancyTest\": true,\r\n    \"numPrevPregnancy\": 0,\r\n    \"pregComplication\": \"string\",\r\n    \"otherComplication\": \"string\",\r\n    \"isActive\": true,\r\n    \"isRegistered\": true,\r\n    \"rhNegative\": \"string\",\r\n    \"homeDelivery\": \"string\",\r\n    \"badObstetric\": \"string\",\r\n    \"isHrpCase\": true,\r\n    \"assignedAsHrpBy\": \"string\",\r\n    \"createdDate\": \"2026-02-20T19:00:29.751Z\",\r\n    \"createdBy\": \"string\",\r\n    \"updatedDate\": \"2026-02-20T19:00:29.751Z\",\r\n    \"updatedBy\": \"string\"\r\n  }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/pregnantWoman/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "pregnantWoman",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "pnc",
+          "item": [
+            {
+              "name": "get pnc visit details",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"villageID\": 659801,\r\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\r\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\r\n  \"pageNo\": 0,\r\n//   \"userId\": 961,\r\n  \"userName\": \"bobita\",\r\n  \"ashaId\": 979\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/pnc/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "pnc",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "save pnc visit details",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n  {\r\n    \"id\": 0,\r\n    \"benId\": 0,\r\n    \"pncPeriod\": 0,\r\n    \"pncDate\": \"2026-02-21T08:16:24.034Z\",\r\n    \"ifaTabsGiven\": 0,\r\n    \"anyContraceptionMethod\": true,\r\n    \"contraceptionMethod\": \"string\",\r\n    \"otherPpcMethod\": \"string\",\r\n    \"motherDangerSign\": \"string\",\r\n    \"otherDangerSign\": \"string\",\r\n    \"referralFacility\": \"string\",\r\n    \"motherDeath\": true,\r\n    \"deathDate\": \"2026-02-21T08:16:24.034Z\",\r\n    \"causeOfDeath\": \"string\",\r\n    \"otherDeathCause\": \"string\",\r\n    \"placeOfDeath\": \"string\",\r\n    \"remarks\": \"string\",\r\n    \"isActive\": true,\r\n    \"createdDate\": \"2026-02-21T08:16:24.034Z\",\r\n    \"createdBy\": \"string\",\r\n    \"updatedDate\": \"2026-02-21T08:16:24.034Z\",\r\n    \"updatedBy\": \"string\",\r\n    \"sterilisationDate\": \"2026-02-21T08:16:24.034Z\",\r\n    \"deliveryDischargeSummary1\": \"string\",\r\n    \"deliveryDischargeSummary2\": \"string\",\r\n    \"deliveryDischargeSummary3\": \"string\",\r\n    \"deliveryDischargeSummary4\": \"string\"\r\n  }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/pnc/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "pnc",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "anc",
+          "item": [
+            {
+              "name": "get anc visit details",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"villageID\": 659801,\r\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\r\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\r\n  \"pageNo\": 0,\r\n//   \"userId\": 961,\r\n  \"userName\": \"bobita\",\r\n  \"ashaId\": 979\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/ancVisit/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "ancVisit",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "save anc visit details",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n  {\r\n    \"id\": 0,\r\n    \"benId\": 220571739800,\r\n    \"ancDate\": \"2026-02-21T08:29:51.701Z\",\r\n    \"ancVisit\": 0,\r\n    \"isAborted\": true,\r\n    \"abortionType\": \"string\",\r\n    \"abortionFacility\": \"string\",\r\n    \"abortionDate\": \"2026-02-21T08:29:51.701Z\",\r\n    \"weightOfPW\": 58,\r\n    \"bpSystolic\": 120,\r\n    \"bpDiastolic\": 80,\r\n    \"pulseRate\": 70,\r\n    \"hb\": 10,\r\n    \"fundalHeight\": 0,\r\n    \"urineAlbuminPresent\": true,\r\n    \"bloodSugarTestDone\": true,\r\n    \"folicAcidTabs\": 0,\r\n    \"ifaTabs\": 0,\r\n    \"isHighRisk\": true,\r\n    \"highRiskCondition\": \"string\",\r\n    \"otherHighRiskCondition\": \"string\",\r\n    \"referralFacility\": \"string\",\r\n    \"isHrpConfirmed\": true,\r\n    \"hrpIdentifiedBy\": \"string\",\r\n    \"isMaternalDeath\": false,\r\n    \"probableCauseOfDeath\": \"string\",\r\n    \"otherCauseOfDeath\": \"string\",\r\n    \"deathDate\": \"2026-02-21T08:29:51.701Z\",\r\n    \"isBabyDelivered\": true,\r\n    \"isActive\": true,\r\n    \"createdDate\": \"2026-02-21T08:29:51.701Z\",\r\n    \"createdBy\": \"bobita\",\r\n    \"updatedDate\": \"2026-02-21T08:29:51.701Z\",\r\n    \"updatedBy\": \"bobita\",\r\n    \"providerServiceMapID\": 0,\r\n    \"filePath\": \"string\",\r\n    \"serialNo\": \"string\",\r\n    \"methodOfTermination\": \"string\",\r\n    \"methodOfTerminationId\": 0,\r\n    \"terminationDoneBy\": \"string\",\r\n    \"terminationDoneById\": 0,\r\n    \"isPaiucdId\": 0,\r\n    \"isPaiucd\": \"string\",\r\n    \"remarks\": \"string\",\r\n    \"abortionImg1\": \"string\",\r\n    \"abortionImg2\": \"string\",\r\n    \"placeOfDeath\": \"string\",\r\n    \"placeOfDeathId\": 0,\r\n    \"otherPlaceOfDeath\": \"string\",\r\n    \"lmpDate\": \"2025-11-04\",\r\n    \"visitDate\": \"2026-08-11\",\r\n    \"dateSterilisation\": \"2026-02-21T08:29:51.701Z\",\r\n    \"isYesOrNo\": true,\r\n    \"placeOfAnc\": \"string\",\r\n    \"placeOfAncId\": 0\r\n  }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/ancVisit/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "ancVisit",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "deliveryOutcome",
+          "item": [
+            {
+              "name": "get Delivery Outcome details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/deliveryOutcome/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "deliveryOutcome",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/maternalCare/deliveryOutcome/getAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "maternalCare",
+                        "deliveryOutcome",
+                        "getAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            },
+            {
+              "name": "save Delivery Outcome details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"id\": 0,\n    \"benId\": 0,\n    \"dateOfDelivery\": \"2026-02-21T08:57:52.177Z\",\n    \"timeOfDelivery\": \"string\",\n    \"placeOfDelivery\": \"string\",\n    \"typeOfDelivery\": \"string\",\n    \"hadComplications\": true,\n    \"complication\": \"string\",\n    \"causeOfDeath\": \"string\",\n    \"otherCauseOfDeath\": \"string\",\n    \"otherComplication\": \"string\",\n    \"deliveryOutcome\": 0,\n    \"liveBirth\": 0,\n    \"stillBirth\": 0,\n    \"dateOfDischarge\": \"2026-02-21T08:57:52.177Z\",\n    \"timeOfDischarge\": \"string\",\n    \"isJSYBenificiary\": true,\n    \"isActive\": true,\n    \"createdDate\": \"2026-02-21T08:57:52.177Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"2026-02-21T08:57:52.177Z\",\n    \"updatedBy\": \"string\"\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/deliveryOutcome/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "deliveryOutcome",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "[\n  {\n    \"id\": 2104,\n    \"benId\": 3178,\n    \"dateOfDelivery\": \"1978-01-07T03:39:35.562Z\",\n    \"timeOfDelivery\": \"string\",\n    \"placeOfDelivery\": \"string\",\n    \"typeOfDelivery\": \"string\",\n    \"hadComplications\": true,\n    \"complication\": \"string\",\n    \"causeOfDeath\": \"string\",\n    \"otherCauseOfDeath\": \"string\",\n    \"otherComplication\": \"string\",\n    \"deliveryOutcome\": 4013,\n    \"liveBirth\": 714,\n    \"stillBirth\": 5176,\n    \"dateOfDischarge\": \"2001-06-10T08:03:25.715Z\",\n    \"timeOfDischarge\": \"string\",\n    \"isJSYBenificiary\": false,\n    \"isActive\": false,\n    \"createdDate\": \"2025-05-08T20:03:32.654Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"1972-11-12T03:59:19.870Z\",\n    \"updatedBy\": \"string\"\n  },\n  {\n    \"id\": 123,\n    \"benId\": 448,\n    \"dateOfDelivery\": \"2014-11-22T23:13:07.403Z\",\n    \"timeOfDelivery\": \"string\",\n    \"placeOfDelivery\": \"string\",\n    \"typeOfDelivery\": \"string\",\n    \"hadComplications\": true,\n    \"complication\": \"string\",\n    \"causeOfDeath\": \"string\",\n    \"otherCauseOfDeath\": \"string\",\n    \"otherComplication\": \"string\",\n    \"deliveryOutcome\": 6325,\n    \"liveBirth\": 2056,\n    \"stillBirth\": 1949,\n    \"dateOfDischarge\": \"1960-01-21T11:02:45.895Z\",\n    \"timeOfDischarge\": \"string\",\n    \"isJSYBenificiary\": true,\n    \"isActive\": true,\n    \"createdDate\": \"2005-12-17T16:04:44.890Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"1985-01-19T21:20:21.346Z\",\n    \"updatedBy\": \"string\"\n  }\n]",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/maternalCare/deliveryOutcome/saveAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "maternalCare",
+                        "deliveryOutcome",
+                        "saveAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "child",
+          "item": [
+            {
+              "name": "get child register data of all beneficiaries registered with given user id Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/child/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "child",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/maternalCare/child/getAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "maternalCare",
+                        "child",
+                        "getAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            },
+            {
+              "name": "save child register data of all beneficiaries registered with given user id Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"id\": 0,\n    \"benId\": 0,\n    \"babyName\": \"string\",\n    \"infantTerm\": \"string\",\n    \"corticosteroidGiven\": \"string\",\n    \"gender\": \"string\",\n    \"babyCriedAtBirth\": true,\n    \"resuscitation\": true,\n    \"referred\": \"string\",\n    \"hadBirthDefect\": \"string\",\n    \"birthDefect\": \"string\",\n    \"otherDefect\": \"string\",\n    \"weight\": 0,\n    \"breastFeedingStarted\": true,\n    \"opv0Dose\": \"2026-02-21T09:04:41.245Z\",\n    \"bcgDose\": \"2026-02-21T09:04:41.245Z\",\n    \"hepBDose\": \"2026-02-21T09:04:41.245Z\",\n    \"vitkDose\": \"2026-02-21T09:04:41.245Z\",\n    \"createdDate\": \"2026-02-21T09:04:41.245Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"2026-02-21T09:04:41.245Z\",\n    \"updatedBy\": \"string\"\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/child/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "child",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "[\n  {\n    \"id\": 8915,\n    \"benId\": 3506,\n    \"babyName\": \"string\",\n    \"infantTerm\": \"string\",\n    \"corticosteroidGiven\": \"string\",\n    \"gender\": \"string\",\n    \"babyCriedAtBirth\": true,\n    \"resuscitation\": false,\n    \"referred\": \"string\",\n    \"hadBirthDefect\": \"string\",\n    \"birthDefect\": \"string\",\n    \"otherDefect\": \"string\",\n    \"weight\": 7666.725505200918,\n    \"breastFeedingStarted\": true,\n    \"opv0Dose\": \"1992-12-05T23:56:19.763Z\",\n    \"bcgDose\": \"1960-11-20T13:57:01.719Z\",\n    \"hepBDose\": \"1986-02-25T14:33:14.754Z\",\n    \"vitkDose\": \"1992-11-01T23:27:43.189Z\",\n    \"createdDate\": \"2021-05-23T05:13:36.832Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"1951-07-20T16:05:31.408Z\",\n    \"updatedBy\": \"string\"\n  },\n  {\n    \"id\": 161,\n    \"benId\": 211,\n    \"babyName\": \"string\",\n    \"infantTerm\": \"string\",\n    \"corticosteroidGiven\": \"string\",\n    \"gender\": \"string\",\n    \"babyCriedAtBirth\": false,\n    \"resuscitation\": true,\n    \"referred\": \"string\",\n    \"hadBirthDefect\": \"string\",\n    \"birthDefect\": \"string\",\n    \"otherDefect\": \"string\",\n    \"weight\": 3672.3721278355147,\n    \"breastFeedingStarted\": true,\n    \"opv0Dose\": \"1956-02-27T17:10:56.976Z\",\n    \"bcgDose\": \"1988-11-16T01:23:31.184Z\",\n    \"hepBDose\": \"2016-08-26T16:40:06.613Z\",\n    \"vitkDose\": \"1964-03-05T14:35:34.855Z\",\n    \"createdDate\": \"1984-01-11T21:17:42.981Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"1974-02-16T10:06:36.244Z\",\n    \"updatedBy\": \"string\"\n  }\n]",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/maternalCare/child/saveAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "maternalCare",
+                        "child",
+                        "saveAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "infant",
+          "item": [
+            {
+              "name": "get infant registration details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/infant/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "infant",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/maternalCare/infant/getAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "maternalCare",
+                        "infant",
+                        "getAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            },
+            {
+              "name": "save Infant registration details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"id\": 0,\n    \"benId\": 0,\n    \"childBenId\": 0,\n    \"babyName\": \"string\",\n    \"babyIndex\": 0,\n    \"infantTerm\": \"string\",\n    \"corticosteroidGiven\": \"string\",\n    \"gender\": \"string\",\n    \"babyCriedAtBirth\": true,\n    \"resuscitation\": true,\n    \"referred\": \"string\",\n    \"hadBirthDefect\": \"string\",\n    \"birthDefect\": \"string\",\n    \"otherDefect\": \"string\",\n    \"weight\": 0,\n    \"breastFeedingStarted\": true,\n    \"opv0Dose\": \"2026-02-21T09:05:43.561Z\",\n    \"bcgDose\": \"2026-02-21T09:05:43.561Z\",\n    \"hepBDose\": \"2026-02-21T09:05:43.561Z\",\n    \"vitkDose\": \"2026-02-21T09:05:43.561Z\",\n    \"isActive\": true,\n    \"createdDate\": \"2026-02-21T09:05:43.561Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"2026-02-21T09:05:43.561Z\",\n    \"updatedBy\": \"string\",\n    \"deliveryDischargeSummary1\": \"string\",\n    \"deliveryDischargeSummary2\": \"string\",\n    \"deliveryDischargeSummary3\": \"string\",\n    \"deliveryDischargeSummary4\": \"string\",\n    \"isSNCU\": \"string\"\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/maternalCare/infant/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "maternalCare",
+                    "infant",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "[\n  {\n    \"id\": 2892,\n    \"benId\": 5302,\n    \"childBenId\": 4120,\n    \"babyName\": \"string\",\n    \"babyIndex\": 2373,\n    \"infantTerm\": \"string\",\n    \"corticosteroidGiven\": \"string\",\n    \"gender\": \"string\",\n    \"babyCriedAtBirth\": true,\n    \"resuscitation\": true,\n    \"referred\": \"string\",\n    \"hadBirthDefect\": \"string\",\n    \"birthDefect\": \"string\",\n    \"otherDefect\": \"string\",\n    \"weight\": 2422.523240428642,\n    \"breastFeedingStarted\": true,\n    \"opv0Dose\": \"2000-07-09T04:53:54.560Z\",\n    \"bcgDose\": \"1962-09-17T02:50:37.042Z\",\n    \"hepBDose\": \"1953-10-01T02:26:25.695Z\",\n    \"vitkDose\": \"1955-09-05T19:47:12.306Z\",\n    \"isActive\": false,\n    \"createdDate\": \"1957-03-31T13:02:19.685Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"2008-01-04T09:03:05.124Z\",\n    \"updatedBy\": \"string\",\n    \"deliveryDischargeSummary1\": \"string\",\n    \"deliveryDischargeSummary2\": \"string\",\n    \"deliveryDischargeSummary3\": \"string\",\n    \"deliveryDischargeSummary4\": \"string\",\n    \"isSNCU\": \"string\"\n  },\n  {\n    \"id\": 1345,\n    \"benId\": 5480,\n    \"childBenId\": 5109,\n    \"babyName\": \"string\",\n    \"babyIndex\": 2602,\n    \"infantTerm\": \"string\",\n    \"corticosteroidGiven\": \"string\",\n    \"gender\": \"string\",\n    \"babyCriedAtBirth\": false,\n    \"resuscitation\": true,\n    \"referred\": \"string\",\n    \"hadBirthDefect\": \"string\",\n    \"birthDefect\": \"string\",\n    \"otherDefect\": \"string\",\n    \"weight\": 6166.459430474054,\n    \"breastFeedingStarted\": true,\n    \"opv0Dose\": \"2003-01-13T04:58:01.632Z\",\n    \"bcgDose\": \"2007-08-14T09:19:49.204Z\",\n    \"hepBDose\": \"2015-08-10T12:21:47.804Z\",\n    \"vitkDose\": \"1994-05-05T18:18:19.073Z\",\n    \"isActive\": false,\n    \"createdDate\": \"1960-08-25T14:59:36.863Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"1980-11-17T21:23:45.170Z\",\n    \"updatedBy\": \"string\",\n    \"deliveryDischargeSummary1\": \"string\",\n    \"deliveryDischargeSummary2\": \"string\",\n    \"deliveryDischargeSummary3\": \"string\",\n    \"deliveryDischargeSummary4\": \"string\",\n    \"isSNCU\": \"string\"\n  }\n]",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/maternalCare/infant/saveAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "maternalCare",
+                        "infant",
+                        "saveAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "child-care",
+      "item": [
+        {
+          "name": "vaccination",
+          "item": [
+            {
+              "name": "get child vaccination details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/child-care/vaccination/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "child-care",
+                    "vaccination",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/child-care/vaccination/getAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "child-care",
+                        "vaccination",
+                        "getAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            },
+            {
+              "name": "save child vaccination details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"id\": 0,\n    \"beneficiaryRegId\": 0,\n    \"vaccineName\": \"string\",\n    \"vaccineId\": 0,\n    \"receivedDate\": \"2026-02-21T18:37:59.075Z\",\n    \"vaccinationreceivedat\": \"string\",\n    \"vaccinatedBy\": \"string\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"2026-02-21T18:37:59.075Z\",\n    \"modifiedBy\": \"string\",\n    \"lastModDate\": \"2026-02-21T18:37:59.075Z\",\n    \"beneficiaryId\": 0\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/child-care/vaccination/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "child-care",
+                    "vaccination",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "[\n  {\n    \"id\": 7696,\n    \"beneficiaryRegId\": 1450,\n    \"vaccineName\": \"string\",\n    \"vaccineId\": 8948,\n    \"receivedDate\": \"1973-02-22T19:07:05.551Z\",\n    \"vaccinationreceivedat\": \"string\",\n    \"vaccinatedBy\": \"string\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"1982-06-13T19:05:10.390Z\",\n    \"modifiedBy\": \"string\",\n    \"lastModDate\": \"1985-07-14T10:23:13.958Z\",\n    \"beneficiaryId\": 5346\n  },\n  {\n    \"id\": 25,\n    \"beneficiaryRegId\": 905,\n    \"vaccineName\": \"string\",\n    \"vaccineId\": 4051,\n    \"receivedDate\": \"2001-11-09T11:15:10.280Z\",\n    \"vaccinationreceivedat\": \"string\",\n    \"vaccinatedBy\": \"string\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"1998-12-20T00:16:58.145Z\",\n    \"modifiedBy\": \"string\",\n    \"lastModDate\": \"1990-04-12T06:45:52.556Z\",\n    \"beneficiaryId\": 6541\n  }\n]",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/child-care/vaccination/saveAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "child-care",
+                        "vaccination",
+                        "saveAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "hbnc",
+          "item": [
+            {
+              "name": "get hbnc visit details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/child-care/hbncVisit/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "child-care",
+                    "hbncVisit",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/child-care/hbncVisit/getAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "child-care",
+                        "hbncVisit",
+                        "getAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"statusCode\": 9804,\n  \"errorMessage\": \"string\",\n  \"status\": \"string\",\n  \"data\": [\n    {\n      \"id\": 2967,\n      \"beneficiaryId\": 5268,\n      \"houseHoldId\": 6719,\n      \"visitDate\": \"string\",\n      \"fields\": {\n        \"key_0\": {},\n        \"key_1\": {},\n        \"key_2\": {}\n      }\n    },\n    {\n      \"id\": 6472,\n      \"beneficiaryId\": 9209,\n      \"houseHoldId\": 653,\n      \"visitDate\": \"string\",\n      \"fields\": {\n        \"key_0\": {},\n        \"key_1\": {}\n      }\n    }\n  ]\n}"
+                }
+              ]
+            },
+            {
+              "name": "save HBNC Visit Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "disabled": true
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "disabled": true
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"id\": 0,\n    \"beneficiaryId\": 0,\n    \"houseHoldId\": 0,\n    \"visitDate\": \"string\",\n    \"userName\": \"string\",\n    \"fields\": {\n      \"id\": 0,\n      \"visit_day\": \"string\",\n      \"visit_date\": \"string\",\n      \"is_baby_alive\": \"string\",\n      \"baby_weight\": 0,\n      \"urine_passed\": \"string\",\n      \"stool_passed\": \"string\",\n      \"diarrhoea\": \"string\",\n      \"vomiting\": \"string\",\n      \"convulsions\": \"string\",\n      \"jaundice\": \"string\",\n      \"discharged_from_sncu\": \"string\",\n      \"activity\": \"string\",\n      \"sucking\": \"string\",\n      \"breathing\": \"string\",\n      \"chest_indrawing\": \"string\",\n      \"temperature\": \"string\",\n      \"umbilical_stump\": \"string\",\n      \"discharge_summary_upload\": \"string\",\n      \"due_date\": \"string\",\n      \"date_of_death\": \"string\",\n      \"reasonForDeath\": \"string\",\n      \"place_of_death\": \"string\",\n      \"other_place_of_death\": \"string\",\n      \"createdBy\": \"string\",\n      \"updatedBy\": \"string\",\n      \"babyEyesSwollen\": true\n    }\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/child-care/hbncVisit/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "child-care",
+                    "hbncVisit",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "[\n  {\n    \"id\": 4181,\n    \"beneficiaryId\": 976,\n    \"houseHoldId\": 2621,\n    \"visitDate\": \"string\",\n    \"userName\": \"string\",\n    \"fields\": {\n      \"id\": 2641,\n      \"visit_day\": \"string\",\n      \"visit_date\": \"string\",\n      \"is_baby_alive\": \"string\",\n      \"baby_weight\": 3326.8144519723887,\n      \"urine_passed\": \"string\",\n      \"stool_passed\": \"string\",\n      \"diarrhoea\": \"string\",\n      \"vomiting\": \"string\",\n      \"convulsions\": \"string\",\n      \"jaundice\": \"string\",\n      \"discharged_from_sncu\": \"string\",\n      \"activity\": \"string\",\n      \"sucking\": \"string\",\n      \"breathing\": \"string\",\n      \"chest_indrawing\": \"string\",\n      \"temperature\": \"string\",\n      \"umbilical_stump\": \"string\",\n      \"discharge_summary_upload\": \"string\",\n      \"due_date\": \"string\",\n      \"date_of_death\": \"string\",\n      \"reasonForDeath\": \"string\",\n      \"place_of_death\": \"string\",\n      \"other_place_of_death\": \"string\",\n      \"createdBy\": \"string\",\n      \"updatedBy\": \"string\",\n      \"babyEyesSwollen\": true\n    }\n  },\n  {\n    \"id\": 1021,\n    \"beneficiaryId\": 7390,\n    \"houseHoldId\": 897,\n    \"visitDate\": \"string\",\n    \"userName\": \"string\",\n    \"fields\": {\n      \"id\": 9280,\n      \"visit_day\": \"string\",\n      \"visit_date\": \"string\",\n      \"is_baby_alive\": \"string\",\n      \"baby_weight\": 4110.9808620192625,\n      \"urine_passed\": \"string\",\n      \"stool_passed\": \"string\",\n      \"diarrhoea\": \"string\",\n      \"vomiting\": \"string\",\n      \"convulsions\": \"string\",\n      \"jaundice\": \"string\",\n      \"discharged_from_sncu\": \"string\",\n      \"activity\": \"string\",\n      \"sucking\": \"string\",\n      \"breathing\": \"string\",\n      \"chest_indrawing\": \"string\",\n      \"temperature\": \"string\",\n      \"umbilical_stump\": \"string\",\n      \"discharge_summary_upload\": \"string\",\n      \"due_date\": \"string\",\n      \"date_of_death\": \"string\",\n      \"reasonForDeath\": \"string\",\n      \"place_of_death\": \"string\",\n      \"other_place_of_death\": \"string\",\n      \"createdBy\": \"string\",\n      \"updatedBy\": \"string\",\n      \"babyEyesSwollen\": false\n    }\n  }\n]",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/child-care/hbncVisit/saveAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "child-care",
+                        "hbncVisit",
+                        "saveAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "hbyc",
+          "item": [
+            {
+              "name": "get List of HBYC details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/child-care/hbycVisit/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "child-care",
+                    "hbycVisit",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/child-care/hbycVisit/getAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "child-care",
+                        "hbycVisit",
+                        "getAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            },
+            {
+              "name": "save HBYC details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "JwtToken",
+                    "value": "string"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"id\": 0,\n    \"beneficiaryId\": 0,\n    \"houseHoldId\": 0,\n    \"visitDate\": \"string\",\n    \"userName\": \"string\",\n    \"fields\": {\n      \"visit_day\": \"string\",\n      \"due_date\": \"string\",\n      \"visit_date\": \"string\",\n      \"is_baby_alive\": \"string\",\n      \"date_of_death\": \"string\",\n      \"reason_for_death\": \"string\",\n      \"place_of_death\": \"string\",\n      \"other_place_of_death\": \"string\",\n      \"baby_weight\": 0,\n      \"is_child_sick\": \"string\",\n      \"exclusive_breastfeeding\": \"string\",\n      \"mother_counseled_ebf\": \"string\",\n      \"complementary_feeding\": \"string\",\n      \"mother_counseled_cf\": \"string\",\n      \"weight_recorded\": \"string\",\n      \"developmental_delay\": \"string\",\n      \"measles_vaccine\": \"string\",\n      \"vitamin_a\": \"string\",\n      \"ors_available\": \"string\",\n      \"ifa_available\": \"string\",\n      \"ors_given\": \"string\",\n      \"ifa_given\": \"string\",\n      \"handwash_counseling\": \"string\",\n      \"parenting_counseling\": \"string\",\n      \"family_planning_counseling\": \"string\",\n      \"diarrhoea_episode\": \"string\",\n      \"breathing_difficulty\": \"string\",\n      \"temperature_check\": 0,\n      \"mcp_card_images\": [\n        \"string\"\n      ],\n      \"created_at\": \"2026-02-21T18:34:12.412Z\",\n      \"updated_at\": \"2026-02-21T18:34:12.412Z\"\n    }\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/child-care/hbycVisit/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "child-care",
+                    "hbycVisit",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "JwtToken",
+                        "value": "string"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "[\n  {\n    \"id\": 2855,\n    \"beneficiaryId\": 7771,\n    \"houseHoldId\": 4601,\n    \"visitDate\": \"string\",\n    \"userName\": \"string\",\n    \"fields\": {\n      \"visit_day\": \"string\",\n      \"due_date\": \"string\",\n      \"visit_date\": \"string\",\n      \"is_baby_alive\": \"string\",\n      \"date_of_death\": \"string\",\n      \"reason_for_death\": \"string\",\n      \"place_of_death\": \"string\",\n      \"other_place_of_death\": \"string\",\n      \"baby_weight\": 7381.781999124313,\n      \"is_child_sick\": \"string\",\n      \"exclusive_breastfeeding\": \"string\",\n      \"mother_counseled_ebf\": \"string\",\n      \"complementary_feeding\": \"string\",\n      \"mother_counseled_cf\": \"string\",\n      \"weight_recorded\": \"string\",\n      \"developmental_delay\": \"string\",\n      \"measles_vaccine\": \"string\",\n      \"vitamin_a\": \"string\",\n      \"ors_available\": \"string\",\n      \"ifa_available\": \"string\",\n      \"ors_given\": \"string\",\n      \"ifa_given\": \"string\",\n      \"handwash_counseling\": \"string\",\n      \"parenting_counseling\": \"string\",\n      \"family_planning_counseling\": \"string\",\n      \"diarrhoea_episode\": \"string\",\n      \"breathing_difficulty\": \"string\",\n      \"temperature_check\": 7843.7744312341965,\n      \"mcp_card_images\": [\n        \"string\",\n        \"string\"\n      ],\n      \"created_at\": \"2015-08-15T17:36:23.134Z\",\n      \"updated_at\": \"1969-06-16T01:35:42.308Z\"\n    }\n  },\n  {\n    \"id\": 699,\n    \"beneficiaryId\": 243,\n    \"houseHoldId\": 6586,\n    \"visitDate\": \"string\",\n    \"userName\": \"string\",\n    \"fields\": {\n      \"visit_day\": \"string\",\n      \"due_date\": \"string\",\n      \"visit_date\": \"string\",\n      \"is_baby_alive\": \"string\",\n      \"date_of_death\": \"string\",\n      \"reason_for_death\": \"string\",\n      \"place_of_death\": \"string\",\n      \"other_place_of_death\": \"string\",\n      \"baby_weight\": 9884.490420593194,\n      \"is_child_sick\": \"string\",\n      \"exclusive_breastfeeding\": \"string\",\n      \"mother_counseled_ebf\": \"string\",\n      \"complementary_feeding\": \"string\",\n      \"mother_counseled_cf\": \"string\",\n      \"weight_recorded\": \"string\",\n      \"developmental_delay\": \"string\",\n      \"measles_vaccine\": \"string\",\n      \"vitamin_a\": \"string\",\n      \"ors_available\": \"string\",\n      \"ifa_available\": \"string\",\n      \"ors_given\": \"string\",\n      \"ifa_given\": \"string\",\n      \"handwash_counseling\": \"string\",\n      \"parenting_counseling\": \"string\",\n      \"family_planning_counseling\": \"string\",\n      \"diarrhoea_episode\": \"string\",\n      \"breathing_difficulty\": \"string\",\n      \"temperature_check\": 9090.045498911224,\n      \"mcp_card_images\": [\n        \"string\",\n        \"string\"\n      ],\n      \"created_at\": \"1979-12-30T16:31:19.803Z\",\n      \"updated_at\": \"2015-02-25T23:33:55.534Z\"\n    }\n  }\n]",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/child-care/hbycVisit/saveAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "child-care",
+                        "hbycVisit",
+                        "saveAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cbac",
+      "item": [
+        {
+          "name": "get cbac details of all beneficiaries registered with given user id Copy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/flw-api/cbac/getAll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flw-api",
+                "cbac",
+                "getAll"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": "Added as a part of security scheme: bearer",
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cbac/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cbac",
+                    "getAll"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "string"
+            }
+          ]
+        },
+        {
+          "name": "save cbac details of all beneficiaries registered with given user name Copy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"cbacDetailsId\": 0,\n    \"beneficiaryRegId\": 0,\n    \"beneficiaryId\": 0,\n    \"filledDate\": \"2026-02-21T18:32:19.334Z\",\n    \"cbacAge\": \"string\",\n    \"cbacAgePosi\": 0,\n    \"cbacAlcohol\": \"string\",\n    \"cbacAlcoholPosi\": 0,\n    \"cbacAntitbdrugs\": \"string\",\n    \"cbacAntitbdrugsPos\": 0,\n    \"cbacBleedingafterintercourse\": \"string\",\n    \"cbacBleedingafterintercoursePos\": 0,\n    \"cbacBleedingaftermenopause\": \"string\",\n    \"cbacBleedingaftermenopausePos\": 0,\n    \"cbacBleedingbtwnperiods\": \"string\",\n    \"cbacBleedingbtwnperiodsPos\": 0,\n    \"cbacBlooddischage\": \"string\",\n    \"cbacBlooddischagePos\": 0,\n    \"cbacBloodsputum\": \"string\",\n    \"cbacBloodsputumPos\": 0,\n    \"cbacChangeinbreast\": \"string\",\n    \"cbacChangeinbreastPos\": 0,\n    \"cbacCoughing\": \"string\",\n    \"cbacCoughingPos\": 0,\n    \"cbacDifficultyinmouth\": \"string\",\n    \"cbacDifficultyinmouthPos\": 0,\n    \"cbacFamilyhistory\": \"string\",\n    \"cbacFamilyhistoryPosi\": 0,\n    \"cbacFivermore\": \"string\",\n    \"cbacFivermorePos\": 0,\n    \"cbacFoulveginaldischarge\": \"string\",\n    \"cbacFoulveginaldischargePos\": 0,\n    \"cbacHistoryoffits\": \"string\",\n    \"cbacHistoryoffitsPos\": 0,\n    \"cbacLoseofweight\": \"string\",\n    \"cbacLoseofweightPos\": 0,\n    \"cbacLumpinbreast\": \"string\",\n    \"cbacLumpinbreastPos\": 0,\n    \"cbacNightsweats\": \"string\",\n    \"cbacNightsweatsPos\": 0,\n    \"cbacPa\": \"string\",\n    \"cbacPaPosi\": 0,\n    \"cbacReferpatientMo\": 0,\n    \"cbacSmoke\": \"string\",\n    \"cbacSmokePosi\": 0,\n    \"cbacSortnesofbirth\": \"string\",\n    \"cbacSortnesofbirthPos\": 0,\n    \"cbacSputemcollection\": 0,\n    \"cbacSufferingtb\": \"string\",\n    \"cbacSufferingtbPos\": 0,\n    \"cbacTbhistory\": \"string\",\n    \"cbacTbhistoryPos\": 0,\n    \"cbacToneofvoice\": \"string\",\n    \"cbacToneofvoicePos\": 0,\n    \"cbacTracingAllFm\": \"string\",\n    \"cbacUicers\": \"string\",\n    \"cbacUicersPos\": 0,\n    \"cbacWaist\": \"string\",\n    \"cbacWaistPosi\": 0,\n    \"houseoldId\": 0,\n    \"countryid\": 0,\n    \"stateid\": 0,\n    \"districtid\": 0,\n    \"districtname\": \"string\",\n    \"villageid\": 0,\n    \"serverUpdatedStatus\": 0,\n    \"totalScore\": 0,\n    \"cbacPainWhileChewing\": \"string\",\n    \"cbacPainWhileChewingPosi\": 0,\n    \"cbacAnyThickendSkin\": \"string\",\n    \"cbacAnyThickendSkinPosi\": 0,\n    \"cbacClawingOfFingers\": \"string\",\n    \"cbacClawingOfFingersPosi\": 0,\n    \"cbacDiffHoldingObj\": \"string\",\n    \"cbacDiffHoldingObjPosi\": 0,\n    \"cbacFeelingDown\": \"string\",\n    \"cbacFeelingDownPosi\": 0,\n    \"cbacFeelingDownScore\": 0,\n    \"cbacFuelUsed\": \"string\",\n    \"cbacFuelUsedPosi\": 0,\n    \"cbacGrowthInMouth\": \"string\",\n    \"cbacGrowthInMouthPosi\": 0,\n    \"cbacHyperPigmentedPatch\": \"string\",\n    \"cbacHyperPigmentedPatchPosi\": 0,\n    \"cbacInabilityCloseEyelid\": \"string\",\n    \"cbacInabilityCloseEyelidPosi\": 0,\n    \"cbacLittleInterest\": \"string\",\n    \"cbacLittleInterestPosi\": 0,\n    \"cbacLittleInterestScore\": 0,\n    \"cbacNodulesOnSkin\": \"string\",\n    \"cbacNodulesOnSkinPosi\": 0,\n    \"cbacNumbnessOnPalm\": \"string\",\n    \"cbacNumbnessOnPalmPosi\": 0,\n    \"cbacOccupationalExposure\": \"string\",\n    \"cbacOccupationalExposurePosi\": 0,\n    \"cbacTinglingOrNumbness\": \"string\",\n    \"cbacTinglingOrNumbnessPosi\": 0,\n    \"cbacWeeknessInFeet\": \"string\",\n    \"cbacWeeknessInFeetPosi\": 0,\n    \"suspectedHrp\": \"string\",\n    \"suspectedNcd\": \"string\",\n    \"suspectedTb\": \"string\",\n    \"suspectedNcdDiseases\": \"string\",\n    \"confirmedNcd\": \"string\",\n    \"confirmedHrp\": \"string\",\n    \"confirmedTb\": \"string\",\n    \"confirmedNcdDiseases\": \"string\",\n    \"diagnosisStatus\": \"string\",\n    \"deleted\": true,\n    \"processed\": \"string\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"2026-02-21T18:32:19.334Z\",\n    \"reserved\": true,\n    \"reservedFor\": \"string\",\n    \"reservedOn\": \"string\",\n    \"reservedById\": 0,\n    \"modifiedBy\": \"string\",\n    \"lastModDate\": \"2026-02-21T18:32:19.334Z\",\n    \"vanSerialNo\": 0,\n    \"vanId\": 0,\n    \"vehicalNo\": \"string\",\n    \"parkingPlaceId\": 0,\n    \"syncedBy\": \"string\",\n    \"syncedDate\": \"2026-02-21T18:32:19.334Z\",\n    \"providerServiceMapId\": 0,\n    \"deviceId\": 0,\n    \"cbacCloudy\": \"string\",\n    \"cbacCloudyPosi\": 0,\n    \"cbacDiffreading\": \"string\",\n    \"cbacDiffreadingPosi\": 0,\n    \"cbacPainIneyes\": \"string\",\n    \"cbacPainIneyesPosi\": 0,\n    \"cbacRednessIneyes\": \"string\",\n    \"cbacRednessIneyesPosi\": 0,\n    \"cbacDiffInhearing\": \"string\",\n    \"cbacDiffInhearingPosi\": 0,\n    \"cbacFeelingUnsteady\": \"string\",\n    \"cbacFeelingUnsteadyPosi\": 0,\n    \"cbacSufferPhysicalDisability\": \"string\",\n    \"cbacSufferPhysicalDisabilityPosi\": 0,\n    \"cbacNeedingHelp\": \"string\",\n    \"cbacNeedingHelpPosi\": 0,\n    \"cbacForgettingNames\": \"string\",\n    \"cbacForgettingNamesPosi\": 0,\n    \"cbacTinglingPalm\": \"string\",\n    \"cbacTinglingPalmPosi\": 0,\n    \"cbacWhiteOrRedPatch\": \"string\",\n    \"cbacWhiteOrRedPatchPosi\": 0\n  }\n]",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/flw-api/cbac/saveAll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flw-api",
+                "cbac",
+                "saveAll"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": "Added as a part of security scheme: bearer",
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"cbacDetailsId\": 4521,\n    \"beneficiaryRegId\": 4828,\n    \"beneficiaryId\": 7155,\n    \"filledDate\": \"2000-02-25T11:11:40.531Z\",\n    \"cbacAge\": \"string\",\n    \"cbacAgePosi\": 3259,\n    \"cbacAlcohol\": \"string\",\n    \"cbacAlcoholPosi\": 2657,\n    \"cbacAntitbdrugs\": \"string\",\n    \"cbacAntitbdrugsPos\": 7251,\n    \"cbacBleedingafterintercourse\": \"string\",\n    \"cbacBleedingafterintercoursePos\": 5920,\n    \"cbacBleedingaftermenopause\": \"string\",\n    \"cbacBleedingaftermenopausePos\": 2316,\n    \"cbacBleedingbtwnperiods\": \"string\",\n    \"cbacBleedingbtwnperiodsPos\": 6469,\n    \"cbacBlooddischage\": \"string\",\n    \"cbacBlooddischagePos\": 8949,\n    \"cbacBloodsputum\": \"string\",\n    \"cbacBloodsputumPos\": 370,\n    \"cbacChangeinbreast\": \"string\",\n    \"cbacChangeinbreastPos\": 3562,\n    \"cbacCoughing\": \"string\",\n    \"cbacCoughingPos\": 4410,\n    \"cbacDifficultyinmouth\": \"string\",\n    \"cbacDifficultyinmouthPos\": 8435,\n    \"cbacFamilyhistory\": \"string\",\n    \"cbacFamilyhistoryPosi\": 7778,\n    \"cbacFivermore\": \"string\",\n    \"cbacFivermorePos\": 3097,\n    \"cbacFoulveginaldischarge\": \"string\",\n    \"cbacFoulveginaldischargePos\": 3276,\n    \"cbacHistoryoffits\": \"string\",\n    \"cbacHistoryoffitsPos\": 4751,\n    \"cbacLoseofweight\": \"string\",\n    \"cbacLoseofweightPos\": 2798,\n    \"cbacLumpinbreast\": \"string\",\n    \"cbacLumpinbreastPos\": 8314,\n    \"cbacNightsweats\": \"string\",\n    \"cbacNightsweatsPos\": 8881,\n    \"cbacPa\": \"string\",\n    \"cbacPaPosi\": 1794,\n    \"cbacReferpatientMo\": 791,\n    \"cbacSmoke\": \"string\",\n    \"cbacSmokePosi\": 7496,\n    \"cbacSortnesofbirth\": \"string\",\n    \"cbacSortnesofbirthPos\": 9362,\n    \"cbacSputemcollection\": 6006,\n    \"cbacSufferingtb\": \"string\",\n    \"cbacSufferingtbPos\": 7720,\n    \"cbacTbhistory\": \"string\",\n    \"cbacTbhistoryPos\": 1284,\n    \"cbacToneofvoice\": \"string\",\n    \"cbacToneofvoicePos\": 2670,\n    \"cbacTracingAllFm\": \"string\",\n    \"cbacUicers\": \"string\",\n    \"cbacUicersPos\": 2209,\n    \"cbacWaist\": \"string\",\n    \"cbacWaistPosi\": 5272,\n    \"houseoldId\": 1025,\n    \"countryid\": 7934,\n    \"stateid\": 6848,\n    \"districtid\": 6732,\n    \"districtname\": \"string\",\n    \"villageid\": 3948,\n    \"serverUpdatedStatus\": 1803,\n    \"totalScore\": 1981,\n    \"cbacPainWhileChewing\": \"string\",\n    \"cbacPainWhileChewingPosi\": 2777,\n    \"cbacAnyThickendSkin\": \"string\",\n    \"cbacAnyThickendSkinPosi\": 1237,\n    \"cbacClawingOfFingers\": \"string\",\n    \"cbacClawingOfFingersPosi\": 6752,\n    \"cbacDiffHoldingObj\": \"string\",\n    \"cbacDiffHoldingObjPosi\": 9968,\n    \"cbacFeelingDown\": \"string\",\n    \"cbacFeelingDownPosi\": 2217,\n    \"cbacFeelingDownScore\": 3514,\n    \"cbacFuelUsed\": \"string\",\n    \"cbacFuelUsedPosi\": 2603,\n    \"cbacGrowthInMouth\": \"string\",\n    \"cbacGrowthInMouthPosi\": 6654,\n    \"cbacHyperPigmentedPatch\": \"string\",\n    \"cbacHyperPigmentedPatchPosi\": 7885,\n    \"cbacInabilityCloseEyelid\": \"string\",\n    \"cbacInabilityCloseEyelidPosi\": 2187,\n    \"cbacLittleInterest\": \"string\",\n    \"cbacLittleInterestPosi\": 7012,\n    \"cbacLittleInterestScore\": 194,\n    \"cbacNodulesOnSkin\": \"string\",\n    \"cbacNodulesOnSkinPosi\": 9685,\n    \"cbacNumbnessOnPalm\": \"string\",\n    \"cbacNumbnessOnPalmPosi\": 8052,\n    \"cbacOccupationalExposure\": \"string\",\n    \"cbacOccupationalExposurePosi\": 3904,\n    \"cbacTinglingOrNumbness\": \"string\",\n    \"cbacTinglingOrNumbnessPosi\": 3768,\n    \"cbacWeeknessInFeet\": \"string\",\n    \"cbacWeeknessInFeetPosi\": 1687,\n    \"suspectedHrp\": \"string\",\n    \"suspectedNcd\": \"string\",\n    \"suspectedTb\": \"string\",\n    \"suspectedNcdDiseases\": \"string\",\n    \"confirmedNcd\": \"string\",\n    \"confirmedHrp\": \"string\",\n    \"confirmedTb\": \"string\",\n    \"confirmedNcdDiseases\": \"string\",\n    \"diagnosisStatus\": \"string\",\n    \"deleted\": true,\n    \"processed\": \"string\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"1975-03-30T15:16:26.270Z\",\n    \"reserved\": false,\n    \"reservedFor\": \"string\",\n    \"reservedOn\": \"string\",\n    \"reservedById\": 6464,\n    \"modifiedBy\": \"string\",\n    \"lastModDate\": \"1992-12-24T13:17:18.974Z\",\n    \"vanSerialNo\": 405,\n    \"vanId\": 7121,\n    \"vehicalNo\": \"string\",\n    \"parkingPlaceId\": 8224,\n    \"syncedBy\": \"string\",\n    \"syncedDate\": \"1975-11-15T19:32:09.369Z\",\n    \"providerServiceMapId\": 3595,\n    \"deviceId\": 1379,\n    \"cbacCloudy\": \"string\",\n    \"cbacCloudyPosi\": 7000,\n    \"cbacDiffreading\": \"string\",\n    \"cbacDiffreadingPosi\": 9791,\n    \"cbacPainIneyes\": \"string\",\n    \"cbacPainIneyesPosi\": 2854,\n    \"cbacRednessIneyes\": \"string\",\n    \"cbacRednessIneyesPosi\": 8692,\n    \"cbacDiffInhearing\": \"string\",\n    \"cbacDiffInhearingPosi\": 3448,\n    \"cbacFeelingUnsteady\": \"string\",\n    \"cbacFeelingUnsteadyPosi\": 2143,\n    \"cbacSufferPhysicalDisability\": \"string\",\n    \"cbacSufferPhysicalDisabilityPosi\": 8374,\n    \"cbacNeedingHelp\": \"string\",\n    \"cbacNeedingHelpPosi\": 6290,\n    \"cbacForgettingNames\": \"string\",\n    \"cbacForgettingNamesPosi\": 8536,\n    \"cbacTinglingPalm\": \"string\",\n    \"cbacTinglingPalmPosi\": 9533,\n    \"cbacWhiteOrRedPatch\": \"string\",\n    \"cbacWhiteOrRedPatchPosi\": 2609\n  },\n  {\n    \"cbacDetailsId\": 405,\n    \"beneficiaryRegId\": 7178,\n    \"beneficiaryId\": 7291,\n    \"filledDate\": \"1952-07-20T07:33:18.854Z\",\n    \"cbacAge\": \"string\",\n    \"cbacAgePosi\": 9099,\n    \"cbacAlcohol\": \"string\",\n    \"cbacAlcoholPosi\": 7158,\n    \"cbacAntitbdrugs\": \"string\",\n    \"cbacAntitbdrugsPos\": 1190,\n    \"cbacBleedingafterintercourse\": \"string\",\n    \"cbacBleedingafterintercoursePos\": 7892,\n    \"cbacBleedingaftermenopause\": \"string\",\n    \"cbacBleedingaftermenopausePos\": 5811,\n    \"cbacBleedingbtwnperiods\": \"string\",\n    \"cbacBleedingbtwnperiodsPos\": 5769,\n    \"cbacBlooddischage\": \"string\",\n    \"cbacBlooddischagePos\": 3357,\n    \"cbacBloodsputum\": \"string\",\n    \"cbacBloodsputumPos\": 908,\n    \"cbacChangeinbreast\": \"string\",\n    \"cbacChangeinbreastPos\": 8295,\n    \"cbacCoughing\": \"string\",\n    \"cbacCoughingPos\": 6172,\n    \"cbacDifficultyinmouth\": \"string\",\n    \"cbacDifficultyinmouthPos\": 4397,\n    \"cbacFamilyhistory\": \"string\",\n    \"cbacFamilyhistoryPosi\": 1268,\n    \"cbacFivermore\": \"string\",\n    \"cbacFivermorePos\": 2000,\n    \"cbacFoulveginaldischarge\": \"string\",\n    \"cbacFoulveginaldischargePos\": 3733,\n    \"cbacHistoryoffits\": \"string\",\n    \"cbacHistoryoffitsPos\": 472,\n    \"cbacLoseofweight\": \"string\",\n    \"cbacLoseofweightPos\": 7420,\n    \"cbacLumpinbreast\": \"string\",\n    \"cbacLumpinbreastPos\": 7192,\n    \"cbacNightsweats\": \"string\",\n    \"cbacNightsweatsPos\": 392,\n    \"cbacPa\": \"string\",\n    \"cbacPaPosi\": 2158,\n    \"cbacReferpatientMo\": 3096,\n    \"cbacSmoke\": \"string\",\n    \"cbacSmokePosi\": 7457,\n    \"cbacSortnesofbirth\": \"string\",\n    \"cbacSortnesofbirthPos\": 5290,\n    \"cbacSputemcollection\": 2984,\n    \"cbacSufferingtb\": \"string\",\n    \"cbacSufferingtbPos\": 1564,\n    \"cbacTbhistory\": \"string\",\n    \"cbacTbhistoryPos\": 3865,\n    \"cbacToneofvoice\": \"string\",\n    \"cbacToneofvoicePos\": 9469,\n    \"cbacTracingAllFm\": \"string\",\n    \"cbacUicers\": \"string\",\n    \"cbacUicersPos\": 5333,\n    \"cbacWaist\": \"string\",\n    \"cbacWaistPosi\": 6849,\n    \"houseoldId\": 1034,\n    \"countryid\": 8732,\n    \"stateid\": 5974,\n    \"districtid\": 3910,\n    \"districtname\": \"string\",\n    \"villageid\": 7705,\n    \"serverUpdatedStatus\": 2708,\n    \"totalScore\": 934,\n    \"cbacPainWhileChewing\": \"string\",\n    \"cbacPainWhileChewingPosi\": 9071,\n    \"cbacAnyThickendSkin\": \"string\",\n    \"cbacAnyThickendSkinPosi\": 819,\n    \"cbacClawingOfFingers\": \"string\",\n    \"cbacClawingOfFingersPosi\": 7936,\n    \"cbacDiffHoldingObj\": \"string\",\n    \"cbacDiffHoldingObjPosi\": 4504,\n    \"cbacFeelingDown\": \"string\",\n    \"cbacFeelingDownPosi\": 9690,\n    \"cbacFeelingDownScore\": 4716,\n    \"cbacFuelUsed\": \"string\",\n    \"cbacFuelUsedPosi\": 9810,\n    \"cbacGrowthInMouth\": \"string\",\n    \"cbacGrowthInMouthPosi\": 6847,\n    \"cbacHyperPigmentedPatch\": \"string\",\n    \"cbacHyperPigmentedPatchPosi\": 3821,\n    \"cbacInabilityCloseEyelid\": \"string\",\n    \"cbacInabilityCloseEyelidPosi\": 1038,\n    \"cbacLittleInterest\": \"string\",\n    \"cbacLittleInterestPosi\": 1363,\n    \"cbacLittleInterestScore\": 8600,\n    \"cbacNodulesOnSkin\": \"string\",\n    \"cbacNodulesOnSkinPosi\": 9985,\n    \"cbacNumbnessOnPalm\": \"string\",\n    \"cbacNumbnessOnPalmPosi\": 4588,\n    \"cbacOccupationalExposure\": \"string\",\n    \"cbacOccupationalExposurePosi\": 5651,\n    \"cbacTinglingOrNumbness\": \"string\",\n    \"cbacTinglingOrNumbnessPosi\": 8640,\n    \"cbacWeeknessInFeet\": \"string\",\n    \"cbacWeeknessInFeetPosi\": 5346,\n    \"suspectedHrp\": \"string\",\n    \"suspectedNcd\": \"string\",\n    \"suspectedTb\": \"string\",\n    \"suspectedNcdDiseases\": \"string\",\n    \"confirmedNcd\": \"string\",\n    \"confirmedHrp\": \"string\",\n    \"confirmedTb\": \"string\",\n    \"confirmedNcdDiseases\": \"string\",\n    \"diagnosisStatus\": \"string\",\n    \"deleted\": false,\n    \"processed\": \"string\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"1993-11-13T16:37:28.152Z\",\n    \"reserved\": true,\n    \"reservedFor\": \"string\",\n    \"reservedOn\": \"string\",\n    \"reservedById\": 6429,\n    \"modifiedBy\": \"string\",\n    \"lastModDate\": \"1970-08-14T16:14:38.339Z\",\n    \"vanSerialNo\": 5631,\n    \"vanId\": 7045,\n    \"vehicalNo\": \"string\",\n    \"parkingPlaceId\": 8832,\n    \"syncedBy\": \"string\",\n    \"syncedDate\": \"1976-06-29T18:43:35.340Z\",\n    \"providerServiceMapId\": 7696,\n    \"deviceId\": 3199,\n    \"cbacCloudy\": \"string\",\n    \"cbacCloudyPosi\": 8359,\n    \"cbacDiffreading\": \"string\",\n    \"cbacDiffreadingPosi\": 309,\n    \"cbacPainIneyes\": \"string\",\n    \"cbacPainIneyesPosi\": 5895,\n    \"cbacRednessIneyes\": \"string\",\n    \"cbacRednessIneyesPosi\": 6443,\n    \"cbacDiffInhearing\": \"string\",\n    \"cbacDiffInhearingPosi\": 4424,\n    \"cbacFeelingUnsteady\": \"string\",\n    \"cbacFeelingUnsteadyPosi\": 811,\n    \"cbacSufferPhysicalDisability\": \"string\",\n    \"cbacSufferPhysicalDisabilityPosi\": 5781,\n    \"cbacNeedingHelp\": \"string\",\n    \"cbacNeedingHelpPosi\": 981,\n    \"cbacForgettingNames\": \"string\",\n    \"cbacForgettingNamesPosi\": 8720,\n    \"cbacTinglingPalm\": \"string\",\n    \"cbacTinglingPalmPosi\": 8908,\n    \"cbacWhiteOrRedPatch\": \"string\",\n    \"cbacWhiteOrRedPatchPosi\": 4625\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cbac/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cbac",
+                    "saveAll"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "death-report",
+      "item": [
+        {
+          "name": "mdsr",
+          "item": [
+            {
+              "name": "get List of MDSR details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/death-reports/mdsr/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "death-reports",
+                    "mdsr",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/death-reports/mdsr/getAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "death-reports",
+                        "mdsr",
+                        "getAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            },
+            {
+              "name": "save MDSR details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"id\": 0,\n    \"benId\": 0,\n    \"dateOfDeath\": \"2026-02-21T18:30:22.460Z\",\n    \"address\": \"string\",\n    \"husbandName\": \"string\",\n    \"causeOfDeath\": \"string\",\n    \"reasonDeath\": \"string\",\n    \"investigationDate\": \"2026-02-21T18:30:22.460Z\",\n    \"actionTaken\": true,\n    \"signature\": \"string\",\n    \"dateIc\": \"2026-02-21T18:30:22.460Z\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"2026-02-21T18:30:22.460Z\",\n    \"updatedDate\": \"2026-02-21T18:30:22.460Z\",\n    \"updatedBy\": \"string\"\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/death-reports/mdsr/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "death-reports",
+                    "mdsr",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "[\n  {\n    \"id\": 9469,\n    \"benId\": 3416,\n    \"dateOfDeath\": \"1981-05-02T12:32:15.600Z\",\n    \"address\": \"string\",\n    \"husbandName\": \"string\",\n    \"causeOfDeath\": \"string\",\n    \"reasonDeath\": \"string\",\n    \"investigationDate\": \"2017-12-13T08:28:04.704Z\",\n    \"actionTaken\": true,\n    \"signature\": \"string\",\n    \"dateIc\": \"1968-06-02T06:36:30.861Z\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"1949-03-01T10:29:12.035Z\",\n    \"updatedDate\": \"1950-08-30T04:06:12.547Z\",\n    \"updatedBy\": \"string\"\n  },\n  {\n    \"id\": 914,\n    \"benId\": 9306,\n    \"dateOfDeath\": \"1963-08-01T06:58:29.255Z\",\n    \"address\": \"string\",\n    \"husbandName\": \"string\",\n    \"causeOfDeath\": \"string\",\n    \"reasonDeath\": \"string\",\n    \"investigationDate\": \"1992-03-23T16:09:28.983Z\",\n    \"actionTaken\": true,\n    \"signature\": \"string\",\n    \"dateIc\": \"1968-12-18T21:35:16.034Z\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"1985-01-11T09:51:24.766Z\",\n    \"updatedDate\": \"2000-09-28T11:05:28.845Z\",\n    \"updatedBy\": \"string\"\n  }\n]",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/death-reports/mdsr/saveAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "death-reports",
+                        "mdsr",
+                        "saveAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "cdr",
+          "item": [
+            {
+              "name": "get List of CDR details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/death-reports/cdr/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "death-reports",
+                    "cdr",
+                    "getAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/death-reports/cdr/getAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "death-reports",
+                        "cdr",
+                        "getAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            },
+            {
+              "name": "save CDR details Copy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"id\": 0,\n    \"benId\": 0,\n    \"motherName\": \"string\",\n    \"fatherName\": \"string\",\n    \"visitDate\": \"2026-02-21T18:29:18.240Z\",\n    \"address\": \"string\",\n    \"houseNo\": \"string\",\n    \"colony\": \"string\",\n    \"pincode\": 0,\n    \"landmarks\": \"string\",\n    \"landline\": 0,\n    \"mobile\": 0,\n    \"deathDate\": \"2026-02-21T18:29:18.240Z\",\n    \"placeOfDeath\": \"string\",\n    \"nameOfInformant\": \"string\",\n    \"deathTime\": \"string\",\n    \"signature\": \"string\",\n    \"notificationDate\": \"2026-02-21T18:29:18.240Z\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"2026-02-21T18:29:18.240Z\",\n    \"cdrImage2\": \"string\",\n    \"deathCertImage1\": \"string\",\n    \"deathCertImage2\": \"string\",\n    \"updatedDate\": \"2026-02-21T18:29:18.240Z\",\n    \"updatedBy\": \"string\"\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/flw-api/death-reports/cdr/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "flw-api",
+                    "death-reports",
+                    "cdr",
+                    "saveAll"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "description": "Added as a part of security scheme: bearer",
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "[\n  {\n    \"id\": 8717,\n    \"benId\": 8870,\n    \"motherName\": \"string\",\n    \"fatherName\": \"string\",\n    \"visitDate\": \"1960-01-20T03:02:19.067Z\",\n    \"address\": \"string\",\n    \"houseNo\": \"string\",\n    \"colony\": \"string\",\n    \"pincode\": 3227,\n    \"landmarks\": \"string\",\n    \"landline\": 6882,\n    \"mobile\": 335,\n    \"deathDate\": \"1990-05-08T21:16:45.359Z\",\n    \"placeOfDeath\": \"string\",\n    \"nameOfInformant\": \"string\",\n    \"deathTime\": \"string\",\n    \"signature\": \"string\",\n    \"notificationDate\": \"2007-09-24T14:08:56.838Z\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"2014-08-13T15:04:32.013Z\",\n    \"cdrImage2\": \"string\",\n    \"deathCertImage1\": \"string\",\n    \"deathCertImage2\": \"string\",\n    \"updatedDate\": \"1952-03-05T11:20:09.075Z\",\n    \"updatedBy\": \"string\"\n  },\n  {\n    \"id\": 1664,\n    \"benId\": 6246,\n    \"motherName\": \"string\",\n    \"fatherName\": \"string\",\n    \"visitDate\": \"1994-10-24T01:27:06.960Z\",\n    \"address\": \"string\",\n    \"houseNo\": \"string\",\n    \"colony\": \"string\",\n    \"pincode\": 1177,\n    \"landmarks\": \"string\",\n    \"landline\": 8116,\n    \"mobile\": 7113,\n    \"deathDate\": \"2019-10-28T08:27:25.291Z\",\n    \"placeOfDeath\": \"string\",\n    \"nameOfInformant\": \"string\",\n    \"deathTime\": \"string\",\n    \"signature\": \"string\",\n    \"notificationDate\": \"1955-08-26T09:30:44.823Z\",\n    \"createdBy\": \"string\",\n    \"createdDate\": \"1973-07-17T01:35:54.338Z\",\n    \"cdrImage2\": \"string\",\n    \"deathCertImage1\": \"string\",\n    \"deathCertImage2\": \"string\",\n    \"updatedDate\": \"2011-09-20T01:04:43.506Z\",\n    \"updatedBy\": \"string\"\n  }\n]",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/death-reports/cdr/saveAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "death-reports",
+                        "cdr",
+                        "saveAll"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "high-risk",
+      "item": [
+        {
+          "name": "pregnant",
+          "item": [
+            {
+              "name": "track",
+              "item": [
+                {
+                  "name": "get high risk pregnant tracking data of all beneficiaries registered with given user id Copy",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/flw-api/highRisk/pregnant/track/getAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "flw-api",
+                        "highRisk",
+                        "pregnant",
+                        "track",
+                        "getAll"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "OK",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/highRisk/pregnant/track/getAll",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "highRisk",
+                            "pregnant",
+                            "track",
+                            "getAll"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "string"
+                    }
+                  ]
+                },
+                {
+                  "name": "save high risk pregnant tracking data of all beneficiaries registered with given user id Copy",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userId\": 0,\n  \"entries\": [\n    {\n      \"id\": 0,\n      \"userId\": 0,\n      \"benId\": 0,\n      \"visitDate\": \"2026-02-21T18:25:27.154Z\",\n      \"rdPmsa\": \"string\",\n      \"rdDengue\": \"string\",\n      \"rdFilaria\": \"string\",\n      \"severeAnemia\": \"string\",\n      \"hemoglobinTest\": \"string\",\n      \"ifaGiven\": \"string\",\n      \"ifaQuantity\": 0,\n      \"pregInducedHypertension\": \"string\",\n      \"systolic\": 0,\n      \"diastolic\": 0,\n      \"gestDiabetesMellitus\": \"string\",\n      \"bloodGlucoseTest\": \"string\",\n      \"fbg\": 0,\n      \"rbg\": 0,\n      \"ppbg\": 0,\n      \"fastingOgtt\": 0,\n      \"after2hrsOgtt\": 0,\n      \"hypothyrodism\": \"string\",\n      \"polyhydromnios\": \"string\",\n      \"oligohydromnios\": \"string\",\n      \"antepartumHem\": \"string\",\n      \"malPresentation\": \"string\",\n      \"hivsyph\": \"string\",\n      \"visit\": \"string\"\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/flw-api/highRisk/pregnant/track/saveAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "flw-api",
+                        "highRisk",
+                        "pregnant",
+                        "track",
+                        "saveAll"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "OK",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"userId\": 6394,\n  \"entries\": [\n    {\n      \"id\": 1394,\n      \"userId\": 7787,\n      \"benId\": 323,\n      \"visitDate\": \"2018-04-01T19:00:44.266Z\",\n      \"rdPmsa\": \"string\",\n      \"rdDengue\": \"string\",\n      \"rdFilaria\": \"string\",\n      \"severeAnemia\": \"string\",\n      \"hemoglobinTest\": \"string\",\n      \"ifaGiven\": \"string\",\n      \"ifaQuantity\": 1474,\n      \"pregInducedHypertension\": \"string\",\n      \"systolic\": 4040,\n      \"diastolic\": 1247,\n      \"gestDiabetesMellitus\": \"string\",\n      \"bloodGlucoseTest\": \"string\",\n      \"fbg\": 8871,\n      \"rbg\": 2128,\n      \"ppbg\": 4747,\n      \"fastingOgtt\": 3303,\n      \"after2hrsOgtt\": 7420,\n      \"hypothyrodism\": \"string\",\n      \"polyhydromnios\": \"string\",\n      \"oligohydromnios\": \"string\",\n      \"antepartumHem\": \"string\",\n      \"malPresentation\": \"string\",\n      \"hivsyph\": \"string\",\n      \"visit\": \"string\"\n    },\n    {\n      \"id\": 7167,\n      \"userId\": 8827,\n      \"benId\": 963,\n      \"visitDate\": \"1951-11-07T11:36:31.840Z\",\n      \"rdPmsa\": \"string\",\n      \"rdDengue\": \"string\",\n      \"rdFilaria\": \"string\",\n      \"severeAnemia\": \"string\",\n      \"hemoglobinTest\": \"string\",\n      \"ifaGiven\": \"string\",\n      \"ifaQuantity\": 6095,\n      \"pregInducedHypertension\": \"string\",\n      \"systolic\": 4419,\n      \"diastolic\": 1146,\n      \"gestDiabetesMellitus\": \"string\",\n      \"bloodGlucoseTest\": \"string\",\n      \"fbg\": 8351,\n      \"rbg\": 8851,\n      \"ppbg\": 6461,\n      \"fastingOgtt\": 6497,\n      \"after2hrsOgtt\": 8185,\n      \"hypothyrodism\": \"string\",\n      \"polyhydromnios\": \"string\",\n      \"oligohydromnios\": \"string\",\n      \"antepartumHem\": \"string\",\n      \"malPresentation\": \"string\",\n      \"hivsyph\": \"string\",\n      \"visit\": \"string\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/highRisk/pregnant/track/saveAll",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "highRisk",
+                            "pregnant",
+                            "track",
+                            "saveAll"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "string"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "assess",
+              "item": [
+                {
+                  "name": "get high risk pregnant assessment data of all beneficiaries registered with given user id Copy",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"villageID\": 659801,\n  \"fromDate\": \"2023-12-08T02:05:09.292Z\",\n  \"toDate\": \"2026-02-20T19:13:31.902Z\",\n  \"pageNo\": 0,\n//   \"userId\": 961,\n  \"userName\": \"bobita\",\n  \"ashaId\": 979\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/flw-api/highRisk/pregnant/assess/getAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "flw-api",
+                        "highRisk",
+                        "pregnant",
+                        "assess",
+                        "getAll"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "OK",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"villageID\": 3569,\n  \"fromDate\": \"1975-12-08T02:05:09.292Z\",\n  \"toDate\": \"2023-05-11T19:13:31.902Z\",\n  \"pageNo\": 744,\n  \"userId\": 8526,\n  \"userName\": \"string\",\n  \"ashaId\": 6701\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/highRisk/pregnant/assess/getAll",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "highRisk",
+                            "pregnant",
+                            "assess",
+                            "getAll"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "string"
+                    }
+                  ]
+                },
+                {
+                  "name": "save high risk pregnant assessment data of all beneficiaries registered with given user id Copy",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"userId\": 0,\n  \"entries\": [\n    {\n      \"id\": 0,\n      \"userId\": 0,\n      \"benId\": 0,\n      \"visitDate\": \"2026-02-21T18:11:24.405Z\",\n      \"noOfDeliveries\": \"string\",\n      \"timeLessThan18m\": \"string\",\n      \"heightShort\": \"string\",\n      \"age\": \"string\",\n      \"rhNegative\": \"string\",\n      \"homeDelivery\": \"string\",\n      \"badObstetric\": \"string\",\n      \"multiplePregnancy\": \"string\",\n      \"isHighRisk\": true,\n      \"lmpDate\": \"2026-02-21T18:11:24.405Z\",\n      \"edd\": \"2026-02-21T18:11:24.405Z\",\n      \"highRisk\": true\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/flw-api/highRisk/pregnant/assess/saveAll",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "flw-api",
+                        "highRisk",
+                        "pregnant",
+                        "assess",
+                        "saveAll"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "OK",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"userId\": 5041,\n  \"entries\": [\n    {\n      \"id\": 6025,\n      \"userId\": 1824,\n      \"benId\": 3316,\n      \"visitDate\": \"1977-07-03T19:35:41.643Z\",\n      \"noOfDeliveries\": \"string\",\n      \"timeLessThan18m\": \"string\",\n      \"heightShort\": \"string\",\n      \"age\": \"string\",\n      \"rhNegative\": \"string\",\n      \"homeDelivery\": \"string\",\n      \"badObstetric\": \"string\",\n      \"multiplePregnancy\": \"string\",\n      \"isHighRisk\": true,\n      \"lmpDate\": \"1946-11-21T06:36:44.663Z\",\n      \"edd\": \"2001-03-29T16:12:54.439Z\",\n      \"highRisk\": true\n    },\n    {\n      \"id\": 5692,\n      \"userId\": 3385,\n      \"benId\": 6505,\n      \"visitDate\": \"1984-10-12T02:58:55.282Z\",\n      \"noOfDeliveries\": \"string\",\n      \"timeLessThan18m\": \"string\",\n      \"heightShort\": \"string\",\n      \"age\": \"string\",\n      \"rhNegative\": \"string\",\n      \"homeDelivery\": \"string\",\n      \"badObstetric\": \"string\",\n      \"multiplePregnancy\": \"string\",\n      \"isHighRisk\": true,\n      \"lmpDate\": \"1963-07-08T15:22:45.996Z\",\n      \"edd\": \"1983-12-04T20:20:40.537Z\",\n      \"highRisk\": true\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/highRisk/pregnant/assess/saveAll",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "highRisk",
+                            "pregnant",
+                            "assess",
+                            "saveAll"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "string"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incentive",
+      "item": [
+        {
+          "name": "get incentive master Copy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": 0,\n  \"langCode\": \"string\",\n  \"district\": 0\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/flw-api/incentive/masterData/getAll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flw-api",
+                "incentive",
+                "masterData",
+                "getAll"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": "Added as a part of security scheme: bearer",
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"state\": 7733,\n  \"langCode\": \"string\",\n  \"district\": 7558\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/incentive/masterData/getAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "incentive",
+                    "masterData",
+                    "getAll"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "string"
+            }
+          ]
+        },
+        {
+          "name": "save incentive master Copy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"id\": 0,\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"paymentParam\": \"PER_MONTH\",\n    \"rate\": 0,\n    \"state\": 0,\n    \"district\": 0,\n    \"group\": \"string\",\n    \"groupName\": \"string\",\n    \"fmrCode\": \"string\",\n    \"fmrCodeOld\": \"string\",\n    \"createdDate\": \"2026-02-21T10:52:37.499Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"2026-02-21T10:52:37.499Z\",\n    \"updatedBy\": \"string\"\n  }\n]",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/flw-api/incentive/masterData/saveAll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flw-api",
+                "incentive",
+                "masterData",
+                "saveAll"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": "Added as a part of security scheme: bearer",
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\n  {\n    \"id\": 1151,\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"paymentParam\": \"PER_CASE\",\n    \"rate\": 5395,\n    \"state\": 5768,\n    \"district\": 520,\n    \"group\": \"string\",\n    \"groupName\": \"string\",\n    \"fmrCode\": \"string\",\n    \"fmrCodeOld\": \"string\",\n    \"createdDate\": \"2017-04-30T05:28:02.635Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"1996-04-16T15:03:14.526Z\",\n    \"updatedBy\": \"string\"\n  },\n  {\n    \"id\": 3634,\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"paymentParam\": \"THIRD_DOSE_PER_ASHA\",\n    \"rate\": 423,\n    \"state\": 2887,\n    \"district\": 88,\n    \"group\": \"string\",\n    \"groupName\": \"string\",\n    \"fmrCode\": \"string\",\n    \"fmrCodeOld\": \"string\",\n    \"createdDate\": \"1994-06-29T02:45:40.722Z\",\n    \"createdBy\": \"string\",\n    \"updatedDate\": \"2007-03-23T05:52:32.939Z\",\n    \"updatedBy\": \"string\"\n  }\n]",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/incentive/masterData/saveAll",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "incentive",
+                    "masterData",
+                    "saveAll"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Collection-level pre-request script",
+          "// Goal: automatically apply auth headers if missing, without breaking requests.",
+          "",
+          "(function applyAuthHeaders() {",
+          "  const jwtToken = pm.environment.get('jwtToken');",
+          "  const dhisToken = pm.environment.get('dhisToken');",
+          "",
+          "  // Only add Authorization if the request doesn't already specify it.",
+          "  const hasAuthorizationHeader = pm.request.headers.has('Authorization');",
+          "",
+          "  if (!hasAuthorizationHeader && jwtToken) {",
+          "    pm.request.headers.upsert({ key: 'Authorization', value: `Bearer ${jwtToken}` });",
+          "  }",
+          "",
+          "  // Optional headers — only if variables exist AND header isn't already present",
+          "  if (dhisToken && !pm.request.headers.has('X-Auth-Token')) {",
+          "    // Some APIs use a secondary token header (kept optional)",
+          "    pm.request.headers.upsert({ key: 'X-Auth-Token', value: dhisToken });",
+          "  }",
+          "",
+          "  if (dhisToken && !pm.request.headers.has('dhisToken')) {",
+          "    // If backend expects dhisToken header explicitly",
+          "    pm.request.headers.upsert({ key: 'dhisToken', value: dhisToken });",
+          "  }",
+          "})();",
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Collection-level tests (applies after every request)",
+          "",
+          "pm.test('Response time < 2000ms', function () {",
+          "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});",
+          "",
+          "pm.test('Status code is not 5xx', function () {",
+          "  pm.expect(pm.response.code).to.be.below(500);",
+          "});",
+          "",
+          "// Optional placeholder for token refresh flow",
+          "// If you later add a refresh-token request, you can trigger it here.",
+          "if (pm.response.code === 401) {",
+          "  // pm.execution.setNextRequest('Refresh Token');",
+          "  // For now, just surface a helpful message in the test results.",
+          "  pm.test('Unauthorized (401) - token may be expired', function () {",
+          "    pm.expect.fail('Received 401. Consider re-running Login or adding a refresh-token request.');",
+          "  });",
+          "}",
+          ""
+        ]
+      }
+    }
+  ]
+}
